@@ -77,6 +77,7 @@ const sections = [
 
   .name {
     grid-area: name;
+    white-space: nowrap;
     display: flex;
     align-items: center;
     min-block-size: var(--name-row);
@@ -119,7 +120,7 @@ const sections = [
     text-decoration: underline;
   }
 
-  @media (max-width: 47.99rem) {
+  @media (max-width: 59.99rem) {
     .has-nav {
       inset-block-start: calc(-1 * var(--name-row));
     }
@@ -143,7 +144,7 @@ const sections = [
     }
   }
 
-  @media (min-width: 48rem) {
+  @media (min-width: 60rem) {
     .bar {
       grid-template-columns: auto 1fr auto;
       grid-template-areas: 'name nav language';
