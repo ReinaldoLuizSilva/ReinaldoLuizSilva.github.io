@@ -30,6 +30,14 @@
     "email": "Email",
     "cv": "Résumé (PDF)"
   },
+  "nav": {
+    "label": "Page sections",
+    "projects": "Projects",
+    "experience": "Experience",
+    "certifications": "Certifications",
+    "skills": "Stack",
+    "contact": "Contact"
+  },
   "projects": {
     "title": "Projects",
     "next": "Next project",
