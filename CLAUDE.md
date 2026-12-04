@@ -71,11 +71,11 @@ detalhe por projeto.
    para GitHub, LinkedIn, currículo (PDF) e contato.
 2. **Projetos** — destaque para TicketOps e CostOps (ver seção 5). É a seção
    mais importante do site; deve aparecer cedo e com peso visual.
-3. **Experiência** — linha do tempo profissional.
+3. **Experiência e formação** — uma linha do tempo só, com eixo de datas:
+   cargos como barras, formação como marco no mês de conclusão.
 4. **Certificações** — com link para verificação (Credly ou emissor).
 5. **Stack / competências** — agrupado por área, sem barras de "nível %".
-6. **Formação**.
-7. **Contato** — e-mail e links. Sem formulário (site estático).
+6. **Contato** — e-mail e links. Sem formulário (site estático).
 
 ### Página de detalhe de projeto
 
@@ -335,6 +335,29 @@ completo (Actions ─WIF→ GCP {Cloud Run, Artifact Registry, Secret Manager,
 Logging, Monitoring} ─mTLS→ OCI ADB) com descrição textual → Problema, Stack
 e por quê, Decisões e trade-offs, O que aprendi, Próximos passos, em texto
 corrido. O título faz View Transition a partir da home.
+
+### Revisão "arquitetura navegável" (aprovada em dez/2026)
+
+Mantém paleta, tipografia e princípios do M2. "Interativo" aqui quer dizer que
+o site responde ao visitante; nada se move sozinho além das duas exceções
+acima. Tudo sem JavaScript:
+
+- **Diagrama explorável.** Na home o diagrama ocupa a largura toda. Cada peça
+  é um `<button popovertarget>` sobre o SVG que abre o "por quê" daquela peça
+  (frontmatter `architecture`, resumido do próprio texto do projeto). A peça
+  acende na cor da sua nuvem; a nota abre junto dela (anchor positioning) em
+  telas largas e como painel no rodapé da tela no celular.
+- **Título com largura variável.** Apontar ou focar um projeto alarga o título
+  no eixo de largura da Mona Sans (100–125%), no lugar de sublinhado.
+- **Cabeçalho fixo** com âncoras das seções e PT/EN. No celular só a linha de
+  seções fica presa. Sem destaque da seção atual (seria um 3º efeito de
+  rolagem).
+- **Rodapé como pipeline**: commit → CI ✓ → deploy, com dados reais e cada
+  etapa com link. Na página do projeto, listas numeradas (milestones) viram
+  trilha de etapas.
+- **Experiência + formação** numa linha do tempo única (ver seção 3).
+- Fora de propósito: efeito de digitação, cursor customizado, partículas,
+  gradiente animado, fade-in por seção, botão de copiar e-mail (exigiria JS).
 
 Este plano está aprovado; mudanças de design exigem nova aprovação.
 
