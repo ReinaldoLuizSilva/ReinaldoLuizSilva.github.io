@@ -30,6 +30,11 @@
     "email": "E-mail",
     "cv": "Currículo (PDF)"
   },
+  "hero": {
+    "captionBefore": "O pipeline do",
+    "captionAfter": ", do commit ao banco.",
+    "pause": "Pausar animação"
+  },
   "nav": {
     "label": "Seções da página",
     "projects": "Projetos",

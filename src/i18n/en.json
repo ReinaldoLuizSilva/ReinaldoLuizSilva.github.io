@@ -30,6 +30,11 @@
     "email": "Email",
     "cv": "Résumé (PDF)"
   },
+  "hero": {
+    "captionBefore": "How",
+    "captionAfter": " gets from a commit to the database.",
+    "pause": "Pause animation"
+  },
   "nav": {
     "label": "Page sections",
     "projects": "Projects",
