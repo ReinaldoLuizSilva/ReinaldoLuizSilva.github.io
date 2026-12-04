@@ -5,9 +5,11 @@ import { useTranslations, type Locale } from '../i18n/utils';
 
 interface Props {
   locale: Locale;
+  /** Off where the address is already shown in full (the contact section). */
+  showEmail?: boolean;
 }
 
-const { locale } = Astro.props;
+const { locale, showEmail = true } = Astro.props;
 const t = useTranslations(locale);
 const { github, linkedin, email, cv } = profile.links;
 ---
@@ -23,9 +25,11 @@ const { github, linkedin, email, cv } = profile.links;
       {t.links.linkedin}
     </a>
   </li>
-  <li>
-    <a href={`mailto:${email}`}>{t.links.email}</a>
-  </li>
+  {showEmail && (
+    <li>
+      <a href={`mailto:${email}`}>{t.links.email}</a>
+    </li>
+  )}
   {cv && (
     <li>
       <a href={cv[locale]} type="application/pdf">

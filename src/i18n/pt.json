@@ -79,12 +79,15 @@
     "heading": "Vamos conversar?"
   },
   "footer": {
+    "pipeline": "Pipeline que publicou esta versão",
+    "commit": "commit",
     "commitLabel": "Commit publicado no GitHub",
-    "ciLabel": "Run do GitHub Actions que publicou esta versão",
+    "ciStage": "CI",
+    "ciPassed": "aprovado",
+    "ciLabel": "Run de CI que aprovou esta versão no GitHub Actions",
+    "deployStage": "deploy",
+    "deployLabel": "Execuções do workflow de deploy no GitHub Actions",
     "localBuild": "build local",
-    "source": "código-fonte",
-    "build": "build",
-    "deploy": "deploy",
-    "ci": "CI ✓"
+    "source": "código-fonte"
   }
 }
