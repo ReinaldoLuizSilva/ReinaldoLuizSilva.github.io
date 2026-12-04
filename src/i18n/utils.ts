@@ -23,6 +23,12 @@ export type Localized<T = string> = Record<Locale, T>;
 /** Month precision date used in data files, e.g. `2025-06`. */
 export type YearMonth = `${number}-${number}`;
 
+/** Months since year 0, so two YearMonth values can be subtracted: `2025-06` → 24305. */
+export function monthIndex(value: YearMonth): number {
+  const [year, month] = value.split('-').map(Number) as [number, number];
+  return year * 12 + month - 1;
+}
+
 /** `2025-06` → "jun 2025" (PT) / "Jun 2025" (EN). */
 export function formatYearMonth(locale: Locale, value: YearMonth): string {
   const [year, month] = value.split('-').map(Number) as [number, number];

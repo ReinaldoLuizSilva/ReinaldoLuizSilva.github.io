@@ -3,6 +3,9 @@
 
 export const repoUrl = 'https://github.com/ReinaldoLuizSilva/ReinaldoLuizSilva.github.io';
 
+/** Every run of the deploy workflow: where a published version can be traced. */
+export const deployRunsUrl = `${repoUrl}/actions/workflows/deploy.yml`;
+
 const sha = import.meta.env.PUBLIC_BUILD_SHA;
 const runUrl = import.meta.env.PUBLIC_BUILD_RUN_URL;
 const builtAt = new Date();

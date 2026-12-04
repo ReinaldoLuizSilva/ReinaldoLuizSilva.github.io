@@ -7,7 +7,6 @@ import ProjectsSection from './ProjectsSection.astro';
 import ExperienceSection from './ExperienceSection.astro';
 import CertificationsSection from './CertificationsSection.astro';
 import SkillsSection from './SkillsSection.astro';
-import EducationSection from './EducationSection.astro';
 import ContactSection from './ContactSection.astro';
 import { profile } from '../data/profile';
 import { experience } from '../data/experience';
@@ -41,9 +40,8 @@ const projects = await getProjects(locale);
     positioning={profile.positioning[locale]}
   />
   <ProjectsSection locale={locale} projects={projects} />
-  <ExperienceSection locale={locale} items={experience} />
+  <ExperienceSection locale={locale} items={experience} education={education} />
   <CertificationsSection locale={locale} items={certifications} />
   <SkillsSection locale={locale} groups={skills} />
-  <EducationSection locale={locale} items={education} />
   <ContactSection locale={locale} email={profile.links.email} />
 </BaseLayout>

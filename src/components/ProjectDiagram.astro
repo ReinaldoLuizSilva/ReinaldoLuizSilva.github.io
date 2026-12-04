@@ -2,32 +2,45 @@
 // Architecture diagram of a project, if it has one: src/components/diagrams/<slug>.astro.
 // The diagram file is optional, so adding a project never requires editing this file.
 // The SVG is decorative for assistive tech; the description is its text equivalent.
-import type { DiagramVariant } from './diagrams/types';
+// Parts with a note in the project's `architecture` frontmatter can be clicked.
+import type { DiagramNote, DiagramProps, DiagramVariant } from './diagrams/types';
+import { useTranslations, type Locale } from '../i18n/utils';
 
 interface Props {
+  locale: Locale;
   slug: string;
   variant: DiagramVariant;
-  label: string;
   description?: string | undefined;
+  notes?: readonly DiagramNote[] | undefined;
   /** Show the description under the diagram (detail page) or keep it for screen readers only (home). */
   showDescription?: boolean;
 }
 
-type DiagramComponent = (props: { variant: DiagramVariant }) => unknown;
+type DiagramComponent = (props: DiagramProps) => unknown;
 
 const diagrams = import.meta.glob<{ default: DiagramComponent }>('./diagrams/*.astro', {
   eager: true,
 });
 
-const { slug, variant, label, description, showDescription = false } = Astro.props;
+const { locale, slug, variant, description, notes = [], showDescription = false } = Astro.props;
+const t = useTranslations(locale);
 const Diagram = diagrams[`./diagrams/${slug}.astro`]?.default;
 ---
 
 {Diagram && (
   <figure class:list={['diagram', variant]}>
-    <Diagram variant={variant} />
+    <Diagram
+      variant={variant}
+      notes={notes}
+      labels={{ why: t.projects.diagramWhy, close: t.projects.diagramClose }}
+    />
+    {notes.length > 0 && (
+      <p class="mono hint" aria-hidden="true">
+        {t.projects.diagramHint}
+      </p>
+    )}
     <figcaption class:list={[{ 'visually-hidden': !showDescription }]}>
-      <span class="visually-hidden">{label}: </span>
+      <span class="visually-hidden">{t.projects.diagram}: </span>
       {description}
     </figcaption>
   </figure>
@@ -36,11 +49,31 @@ const Diagram = diagrams[`./diagrams/${slug}.astro`]?.default;
 <style>
   .diagram {
     display: grid;
-    gap: var(--space-m);
+    gap: var(--space-s);
+  }
+
+  .hint,
+  figcaption {
+    color: var(--fg-muted);
   }
 
   figcaption {
     max-inline-size: var(--measure);
-    color: var(--fg-muted);
+  }
+
+  /* One short sentence: no measure, so it doesn't wrap halfway on wide screens. */
+  .hint {
+    max-inline-size: none;
+  }
+
+  figcaption {
+    margin-block-start: var(--space-xs);
+  }
+
+  /* The hint talks about buttons that only exist with the Popover API. */
+  @supports not selector(:popover-open) {
+    .hint {
+      display: none;
+    }
   }
 </style>

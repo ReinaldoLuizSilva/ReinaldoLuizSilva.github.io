@@ -30,6 +30,19 @@
     "email": "Email",
     "cv": "Résumé (PDF)"
   },
+  "hero": {
+    "captionBefore": "How",
+    "captionAfter": " gets from a commit to the database.",
+    "pause": "Pause animation"
+  },
+  "nav": {
+    "label": "Page sections",
+    "projects": "Projects",
+    "experience": "Experience",
+    "certifications": "Certifications",
+    "skills": "Stack",
+    "contact": "Contact"
+  },
   "projects": {
     "title": "Projects",
     "next": "Next project",
@@ -43,13 +56,17 @@
     "repo": "GitHub repository",
     "demo": "Demo",
     "diagram": "Architecture diagram",
-    "allProjects": "All projects"
+    "allProjects": "All projects",
+    "diagramHint": "Click or tap a part of the diagram to see why it was chosen.",
+    "diagramWhy": "why this part",
+    "diagramClose": "Close"
   },
   "experience": {
-    "title": "Experience",
+    "title": "Experience and education",
     "present": "present",
     "activities": "Scope",
-    "highlights": "Highlights"
+    "highlights": "Highlights",
+    "now": "now"
   },
   "certifications": {
     "title": "Certifications",
@@ -60,7 +77,6 @@
     "title": "Stack"
   },
   "education": {
-    "title": "Education",
     "completed": "completed"
   },
   "contact": {
@@ -68,11 +84,14 @@
     "heading": "Let’s talk."
   },
   "footer": {
-    "build": "build",
-    "deploy": "deploy",
-    "ci": "CI ✓",
-    "ciLabel": "GitHub Actions run that published this version",
+    "pipeline": "Pipeline that published this version",
+    "commit": "commit",
     "commitLabel": "Published commit on GitHub",
+    "ciStage": "CI",
+    "ciPassed": "passed",
+    "ciLabel": "CI run on GitHub Actions that approved this version",
+    "deployStage": "deploy",
+    "deployLabel": "Deploy workflow runs on GitHub Actions",
     "localBuild": "local build",
     "source": "source code"
   }

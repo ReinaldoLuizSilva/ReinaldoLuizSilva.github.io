@@ -1,67 +1,141 @@
 ---
+// Experience and education on one time axis: each role is a bar from its start
+// to its end (or to the build month, "now"), a degree is a mark on the month it
+// was completed. The text rows are the content; the bars are a visual aid and
+// hidden from assistive tech, which reads the same dates in the rows.
 import Section from './Section.astro';
+import { buildDate } from '../data/build';
+import type { Education } from '../data/education';
 import type { Experience } from '../data/experience';
-import { formatYearMonth, useTranslations, type Locale } from '../i18n/utils';
+import {
+  formatYearMonth,
+  monthIndex,
+  useTranslations,
+  type Locale,
+  type YearMonth,
+} from '../i18n/utils';
 
 interface Props {
   locale: Locale;
   items: Experience[];
+  education: Education[];
 }
 
-const { locale, items } = Astro.props;
+const { locale, items, education } = Astro.props;
 const t = useTranslations(locale);
+
+// Axis: from January of the earliest year to the month of this build.
+const now = buildDate.slice(0, 7) as YearMonth;
+const dates = [
+  ...items.flatMap((job) => job.roles.flatMap((role) => [role.start, role.end ?? now])),
+  ...education.map((item) => item.completed),
+  now,
+];
+const months = dates.map(monthIndex);
+const start = Math.floor(Math.min(...months) / 12) * 12;
+const end = Math.max(...months);
+const span = Math.max(end - start, 1);
+const at = (value: YearMonth) => ((monthIndex(value) - start) / span).toFixed(4);
+
+const firstYear = start / 12;
+const years = Array.from({ length: Math.floor((end - start) / 12) + 1 }, (_, i) => ({
+  label: String(firstYear + i),
+  at: ((i * 12) / span).toFixed(4),
+}));
+const yearWidth = `${((12 / span) * 100).toFixed(3)}%`;
 ---
 
-<Section id="experience" title={t.experience.title}>
-  {items.map((job) => (
-    <article>
-      <h3>
-        {job.company} <span class="mono location">{job.location}</span>
-      </h3>
-      <ol class="roles">
-        {job.roles.map((role) => (
+<Section id="experience" title={t.experience.title} stacked>
+  <div class="timeline" style={`--year: ${yearWidth}`}>
+    <div class="axis" aria-hidden="true">
+      <div class="scale mono">
+        {years.map((year) => (
+          <span style={`--at: ${year.at}`}>{year.label}</span>
+        ))}
+        <span class="now" style="--at: 1">
+          {t.experience.now}
+        </span>
+      </div>
+    </div>
+
+    {items.map((job) => (
+      <article>
+        <h3>
+          {job.company} <span class="mono location">{job.location}</span>
+        </h3>
+        <ol class="rows">
+          {job.roles.map((role) => (
+            <li>
+              <span class="mono period">
+                <time datetime={role.start}>{formatYearMonth(locale, role.start)}</time>
+                {' – '}
+                {role.end ? (
+                  <time datetime={role.end}>{formatYearMonth(locale, role.end)}</time>
+                ) : (
+                  t.experience.present
+                )}
+              </span>
+              <span>{role.title[locale]}</span>
+              <span class="track" aria-hidden="true">
+                <span
+                  class:list={['bar', { current: !role.end }]}
+                  style={`--from: ${at(role.start)}; --to: ${at(role.end ?? now)}`}
+                />
+              </span>
+            </li>
+          ))}
+        </ol>
+        <h4 class="visually-hidden">{t.experience.activities}</h4>
+        <ul class="activities">
+          {job.activities[locale].map((activity) => (
+            <li>{activity}</li>
+          ))}
+        </ul>
+        {job.highlights[locale].length > 0 && (
+          <>
+            <h4>{t.experience.highlights}</h4>
+            <ul>
+              {job.highlights[locale].map((highlight) => (
+                <li>{highlight}</li>
+              ))}
+            </ul>
+          </>
+        )}
+      </article>
+    ))}
+
+    {education.map((item) => (
+      <article>
+        <h3>{item.institution}</h3>
+        <ul class="rows">
           <li>
             <span class="mono period">
-              <time datetime={role.start}>{formatYearMonth(locale, role.start)}</time>
-              {' – '}
-              {role.end ? (
-                <time datetime={role.end}>{formatYearMonth(locale, role.end)}</time>
-              ) : (
-                t.experience.present
-              )}
+              {t.education.completed}{' '}
+              <time datetime={item.completed}>{formatYearMonth(locale, item.completed)}</time>
             </span>
-            <span>{role.title[locale]}</span>
+            <span>{item.degree[locale]}</span>
+            <span class="track" aria-hidden="true">
+              <span class="mark" style={`--at: ${at(item.completed)}`} />
+            </span>
           </li>
-        ))}
-      </ol>
-      <h4 class="visually-hidden">{t.experience.activities}</h4>
-      <ul class="activities">
-        {job.activities[locale].map((activity) => (
-          <li>{activity}</li>
-        ))}
-      </ul>
-      {job.highlights[locale].length > 0 && (
-        <>
-          <h4>{t.experience.highlights}</h4>
-          <ul>
-            {job.highlights[locale].map((highlight) => (
-              <li>{highlight}</li>
-            ))}
-          </ul>
-        </>
-      )}
-    </article>
-  ))}
+        </ul>
+      </article>
+    ))}
+  </div>
 </Section>
 
 <style>
+  /* Columns shared by the axis and every row, so the bars line up. */
+  .timeline {
+    --cols: 1fr;
+
+    display: grid;
+    gap: var(--space-l);
+  }
+
   article {
     display: grid;
     gap: var(--space-m);
-  }
-
-  article + article {
-    margin-block-start: var(--space-l);
   }
 
   h3 {
@@ -80,24 +154,90 @@ const t = useTranslations(locale);
     font-weight: 400;
   }
 
-  .roles {
+  .axis,
+  .rows > li {
+    display: grid;
+    grid-template-columns: var(--cols);
+    gap: var(--space-2xs) var(--space-m);
+  }
+
+  .rows {
     padding: 0;
     list-style: none;
   }
 
-  .roles li {
-    display: grid;
-    gap: 0 var(--space-m);
+  .rows > li {
+    align-items: baseline;
     padding-block: var(--space-xs);
     border-block-end: var(--rule-width) solid var(--rule);
   }
 
-  .roles li:first-child {
+  .rows > li:first-child {
     border-block-start: var(--rule-width) solid var(--rule);
   }
 
   .period {
     font-variant-numeric: tabular-nums;
+  }
+
+  /* Axis and tracks: one thin line per January, the right edge is "now". */
+  .scale,
+  .track {
+    position: relative;
+    grid-column: 1 / -1;
+  }
+
+  .scale {
+    block-size: 1.5em;
+    color: var(--fg-muted);
+  }
+
+  .scale span {
+    position: absolute;
+    inset-inline-start: calc(var(--at) * 100%);
+    padding-inline-start: var(--space-2xs);
+  }
+
+  .scale .now {
+    translate: -100%;
+    padding-inline: 0 var(--space-2xs);
+  }
+
+  .track {
+    align-self: center;
+    block-size: 1.25rem;
+    margin-block-start: var(--space-2xs);
+    background: repeating-linear-gradient(to right, var(--rule) 0 1px, transparent 1px var(--year));
+    border-inline-end: 1px solid var(--rule);
+  }
+
+  .bar,
+  .mark {
+    position: absolute;
+    inset-block-start: 50%;
+  }
+
+  .bar {
+    inset-inline-start: calc(var(--from) * 100%);
+    inline-size: calc((var(--to) - var(--from)) * 100%);
+    block-size: 0.5rem;
+    translate: 0 -50%;
+    background: var(--fg-muted);
+  }
+
+  .bar.current {
+    background: var(--fg);
+  }
+
+  /* A completed degree is a point in time: a diamond on its month. */
+  .mark {
+    inset-inline-start: calc(var(--at) * 100%);
+    inline-size: 0.7rem;
+    block-size: 0.7rem;
+    translate: -50% -50%;
+    rotate: 45deg;
+    border: 1.5px solid var(--fg);
+    background: var(--bg);
   }
 
   .activities {
@@ -106,9 +246,24 @@ const t = useTranslations(locale);
   }
 
   @media (min-width: 36rem) {
-    .roles li {
-      grid-template-columns: 13rem 1fr;
-      align-items: baseline;
+    .timeline {
+      --cols: 11.5rem 1fr;
+    }
+  }
+
+  /* Wide: period | role | bar on one line, the axis above the bar column. */
+  @media (min-width: 60rem) {
+    .timeline {
+      --cols: 11.5rem minmax(0, 20rem) 1fr;
+    }
+
+    .scale,
+    .track {
+      grid-column: 3;
+    }
+
+    .track {
+      margin-block-start: 0;
     }
   }
 </style>

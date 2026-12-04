@@ -25,6 +25,13 @@ const projects = defineCollection({
     order: z.number().int(),
     /** Text equivalent of the architecture diagram, when the project has one. */
     diagramDescription: z.string().optional(),
+    /**
+     * Why each part of the architecture is there, one entry per clickable part of
+     * the diagram (`node` is the part's id in src/components/diagrams/<slug>.astro).
+     */
+    architecture: z
+      .array(z.object({ node: z.string(), name: z.string(), note: z.string() }))
+      .optional(),
   }),
 });
 

@@ -35,6 +35,16 @@ export async function getProjects(locale: Locale): Promise<Project[]> {
     if (missing.length > 0) {
       throw new Error(`Project "${slug}" has no translation for: ${missing.join(', ')}.`);
     }
+
+    // Every language must explain the same parts of the diagram.
+    const nodeLists = new Set(
+      all
+        .filter((entry) => entry.data.slug === slug)
+        .map((entry) => (entry.data.architecture ?? []).map(({ node }) => node).join(',')),
+    );
+    if (nodeLists.size > 1) {
+      throw new Error(`Project "${slug}" has different architecture notes in each language.`);
+    }
   }
 
   return all

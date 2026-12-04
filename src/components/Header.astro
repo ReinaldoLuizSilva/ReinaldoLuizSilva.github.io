@@ -1,4 +1,8 @@
 ---
+// Sticky header: name, links to the home sections and the language switcher.
+// Wide screens: one row that stays on top. Narrow screens: the name and the
+// language switcher scroll away and only the row of section links stays (a
+// sticky element with a negative `top`, no JavaScript).
 import LanguageSwitcher from './LanguageSwitcher.astro';
 import { profile } from '../data/profile';
 import { pathFor, useTranslations, type Locale, type Route } from '../i18n/utils';
@@ -12,31 +16,71 @@ interface Props {
 const { locale, route } = Astro.props;
 const t = useTranslations(locale);
 const isHome = route?.page === 'home';
+const home = pathFor(locale, { page: 'home' });
+// Same ids as the home sections; from a project page they lead back to the home.
+const sections = [
+  { id: 'projects', label: t.nav.projects },
+  { id: 'experience', label: t.nav.experience },
+  { id: 'certifications', label: t.nav.certifications },
+  { id: 'stack', label: t.nav.skills },
+  { id: 'contact', label: t.nav.contact },
+];
 ---
 
-<header class="container">
-  {isHome ? (
-    <span class="name">{profile.name}</span>
-  ) : (
-    <a class="name" href={pathFor(locale, { page: 'home' })} title={t.layout.homeLink}>
-      {profile.name}
-    </a>
-  )}
-  {route && <LanguageSwitcher locale={locale} route={route} />}
+<header class:list={['site-header', { 'has-nav': route }]}>
+  <div class="container bar">
+    {isHome ? (
+      <span class="name">{profile.name}</span>
+    ) : (
+      <a class="name" href={home} title={t.layout.homeLink}>
+        {profile.name}
+      </a>
+    )}
+    {route && (
+      <>
+        <nav class="sections" aria-label={t.nav.label}>
+          <ul>
+            {sections.map(({ id, label }) => (
+              <li>
+                <a href={isHome ? `#${id}` : `${home}#${id}`}>{label}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div class="language">
+          <LanguageSwitcher locale={locale} route={route} />
+        </div>
+      </>
+    )}
+  </div>
 </header>
 
 <style>
-  header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-xs) var(--space-m);
-    padding-block: var(--space-m);
+  .site-header {
+    /* Height of the name row on narrow screens: it is what scrolls away. */
+    --name-row: 3rem;
+
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 5;
+    background: var(--bg);
+  }
+
+  .bar {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas: 'name language';
+    align-items: center;
+    column-gap: var(--space-m);
     border-block-end: var(--rule-width) solid var(--rule);
   }
 
   .name {
+    grid-area: name;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    min-block-size: var(--name-row);
     font-weight: 600;
     color: var(--fg);
     text-decoration: none;
@@ -44,5 +88,71 @@ const isHome = route?.page === 'home';
 
   a.name:hover {
     text-decoration: underline;
+  }
+
+  .language {
+    grid-area: language;
+  }
+
+  .sections {
+    grid-area: nav;
+  }
+
+  .sections ul {
+    display: flex;
+    gap: var(--space-m);
+    padding: 0;
+    list-style: none;
+  }
+
+  .sections a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    color: var(--fg-muted);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .sections a:hover,
+  .sections a:focus-visible {
+    color: var(--link);
+    text-decoration: underline;
+  }
+
+  @media (max-width: 59.99rem) {
+    .has-nav {
+      inset-block-start: calc(-1 * var(--name-row));
+    }
+
+    .has-nav .bar {
+      grid-template-areas:
+        'name language'
+        'nav nav';
+    }
+
+    /* Five links don't fit in 360px: the row scrolls sideways. */
+    .sections {
+      overflow-x: auto;
+      scrollbar-width: none;
+      margin-inline: calc(-1 * var(--gutter));
+      padding-inline: var(--gutter);
+    }
+
+    .sections a {
+      font-size: var(--step--1);
+    }
+  }
+
+  @media (min-width: 60rem) {
+    .bar {
+      grid-template-columns: auto 1fr auto;
+      grid-template-areas: 'name nav language';
+      column-gap: var(--space-l);
+    }
+
+    .sections ul {
+      justify-content: flex-end;
+    }
   }
 </style>

@@ -60,6 +60,18 @@ main {
   flex: 1;
 }
 
+/* Section links land below the sticky header, not under it. */
+main [id] {
+  scroll-margin-block-start: 4.5rem;
+}
+
+/* Jumping to a section glides, unless the user asked for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 h1,
 h2,
 h3 {

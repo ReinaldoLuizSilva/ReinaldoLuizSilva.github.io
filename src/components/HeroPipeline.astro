@@ -1,0 +1,532 @@
+---
+// The hero's one orchestrated moment (approved exception, CLAUDE.md §7): the
+// TicketOps pipeline runs once on load — each stage lights up blue while it
+// "runs" and settles when done — then the deploy reaches Cloud Run and requests
+// keep crossing the mTLS bridge to the Autonomous Database, slowly.
+// CSS only. Without motion (prefers-reduced-motion) it is the finished, still
+// drawing; the checkbox pauses everything (WCAG 2.2.2).
+// It is real content, not decoration: the stages are a list and the runtime is text.
+import { heroPipeline } from '../data/hero-pipeline';
+import { getProjects } from '../data/projects';
+import { pathFor, useTranslations, type Locale } from '../i18n/utils';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const { project, stages, compute, link, database } = heroPipeline;
+const projectEntry = (await getProjects(locale)).find(({ data }) => data.slug === project);
+if (!projectEntry) {
+  throw new Error(`Hero pipeline points to a project that doesn't exist: "${project}".`);
+}
+---
+
+<figure class="pipeline">
+  <div class="flow">
+    <ol class="stages">
+      {stages.map((stage, index) => (
+        <li style={`--i: ${index}`}>
+          <span class="node" aria-hidden="true" />
+          <span class="name">{stage.name}</span>
+          <span class="mono detail">{stage.detail[locale]}</span>
+        </li>
+      ))}
+    </ol>
+    <span class="connector" aria-hidden="true"></span>
+    <div class="runtime">
+      <p class="box gcp">
+        <span class="mono provider">{compute.provider}</span>
+        <span class="service">{compute.service}</span>
+      </p>
+      <div class="link">
+        <span class="rail request" aria-hidden="true">
+          <span class="lane">
+            <span class="packet"></span>
+          </span>
+          <span class="lane later">
+            <span class="packet"></span>
+          </span>
+        </span>
+        <span class="rail response" aria-hidden="true">
+          <span class="lane">
+            <span class="packet"></span>
+          </span>
+          <span class="lane later">
+            <span class="packet"></span>
+          </span>
+        </span>
+        <span class="mono protocol">{link}</span>
+      </div>
+      <p class="box oci">
+        <span class="mono provider">{database.provider}</span>
+        <span class="service">{database.service}</span>
+      </p>
+    </div>
+  </div>
+  <figcaption class="mono">
+    <span>
+      {t.hero.captionBefore}{' '}
+      <a href={pathFor(locale, { page: 'project', slug: project })}>{projectEntry.data.title}</a>
+      {t.hero.captionAfter}
+    </span>
+    <label class="pause">
+      <input type="checkbox" />
+      {t.hero.pause}
+    </label>
+  </figcaption>
+</figure>
+
+<style>
+  .pipeline {
+    /* Height of the line that joins everything, from the top of the drawing. */
+    --rail-y: 1.25rem;
+    --line: var(--fg-muted);
+    --cobalt-run: var(--link);
+
+    display: grid;
+    gap: var(--space-s);
+  }
+
+  .flow {
+    display: grid;
+  }
+
+  /* Stages: a node each on one line, name and detail underneath. */
+  .stages {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 0;
+    list-style: none;
+  }
+
+  .stages li {
+    /* When this stage "runs" during the opening sequence. */
+    --t: calc(200ms + var(--i) * 350ms);
+
+    position: relative;
+    display: grid;
+    align-content: start;
+    padding-block-start: calc(var(--rail-y) + 0.65rem);
+    padding-inline-end: var(--space-xs);
+  }
+
+  .node {
+    position: absolute;
+    inset-block-start: calc(var(--rail-y) - 0.35rem);
+    inset-inline-start: 0;
+    inline-size: 0.7rem;
+    block-size: 0.7rem;
+    border: 1.5px solid var(--fg);
+    background: var(--fg);
+  }
+
+  /* The line to the next stage; after the last one it runs to the edge. */
+  .stages li::after {
+    content: '';
+    position: absolute;
+    inset-block-start: calc(var(--rail-y) - 0.5px);
+    inset-inline: 0.85rem 0.2rem;
+    border-block-start: 1px solid var(--line);
+    transform-origin: left;
+  }
+
+  .stages li:last-child::after {
+    inset-inline-end: 0;
+  }
+
+  .name {
+    font-size: var(--step--1);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .detail {
+    font-size: 0.75rem;
+    color: var(--fg-muted);
+    white-space: nowrap;
+  }
+
+  /*
+   * Narrow screens: the runtime sits under the stages, so the line turns down
+   * at the right edge (the last stage's ::before), runs back left under the
+   * stages (the connector) and drops into Cloud Run.
+   */
+  .stages li:last-child::before {
+    content: '';
+    position: absolute;
+    inset-block: var(--rail-y) 0;
+    inset-inline-end: 0;
+    border-inline-end: 1px solid var(--line);
+    transform-origin: top;
+  }
+
+  .connector {
+    position: relative;
+    block-size: 1rem;
+    margin-inline-start: calc((100% - 3.5rem) / 4);
+    border-block-end: 1px solid var(--line);
+    border-inline-end: 1px solid var(--line);
+  }
+
+  .connector::after {
+    content: '';
+    position: absolute;
+    inset-block-start: calc(100% - 0.2rem);
+    inset-inline-start: calc(-0.25rem - 0.5px);
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border-block-end: 1px solid var(--line);
+    border-inline-end: 1px solid var(--line);
+    rotate: 45deg;
+    translate: 0 0.35rem;
+  }
+
+  /* Runtime: Cloud Run on Google Cloud, the mTLS bridge, the database on OCI. */
+  .runtime {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 3.5rem minmax(0, 1fr);
+    margin-block-start: 0.6rem;
+  }
+
+  .box {
+    display: grid;
+    align-content: start;
+    gap: 0.1rem;
+    max-inline-size: none;
+    padding: 0.55rem 0.75rem 0.7rem;
+    border: 1.5px solid var(--cloud);
+  }
+
+  .gcp {
+    --cloud: var(--gcp);
+  }
+
+  .oci {
+    --cloud: var(--oci);
+  }
+
+  .provider {
+    font-size: 0.75rem;
+    color: var(--cloud);
+  }
+
+  .service {
+    font-size: var(--step-0);
+    font-weight: 700;
+    line-height: 1.15;
+  }
+
+  .link {
+    position: relative;
+  }
+
+  .rail {
+    position: absolute;
+    inset-inline: 0;
+    border-block-start: 1px solid var(--line);
+    transform-origin: left;
+  }
+
+  .request {
+    inset-block-start: var(--rail-y);
+  }
+
+  .response {
+    inset-block-start: calc(var(--rail-y) + 0.75rem);
+  }
+
+  .protocol {
+    position: absolute;
+    inset-block-start: calc(var(--rail-y) + 1.2rem);
+    inset-inline: 0;
+    font-size: 0.75rem;
+    color: var(--fg-muted);
+    text-align: center;
+  }
+
+  /* A lane is as wide as its rail; moving it by 100% carries its packet across. */
+  .lane {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    inline-size: 100%;
+    opacity: 0;
+  }
+
+  .packet {
+    position: absolute;
+    inset-block-start: calc(-0.2rem - 0.5px);
+    inset-inline-start: 0;
+    inline-size: 0.4rem;
+    block-size: 0.4rem;
+    border-radius: 50%;
+    translate: -50% 0;
+    background: var(--gcp);
+  }
+
+  .response .packet {
+    background: var(--oci);
+  }
+
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-2xs) var(--space-m);
+    font-size: var(--step--1);
+    color: var(--fg-muted);
+  }
+
+  /* Pause control: a native checkbox drawn as one of the pipeline's nodes. */
+  .pause {
+    display: none;
+    align-items: center;
+    gap: var(--space-xs);
+    min-block-size: 24px;
+    cursor: pointer;
+  }
+
+  .pause input {
+    appearance: none;
+    inline-size: 0.7rem;
+    block-size: 0.7rem;
+    margin: 0;
+    border: 1.5px solid currentColor;
+    cursor: pointer;
+  }
+
+  .pause input:checked {
+    background: currentColor;
+  }
+
+  .pause:hover {
+    color: var(--link);
+  }
+
+  @media (min-width: 36rem) {
+    .name {
+      font-size: var(--step-0);
+    }
+
+    .detail,
+    .provider,
+    .protocol {
+      font-size: var(--step--1);
+    }
+
+    .service {
+      font-size: var(--step-1);
+    }
+
+    .box {
+      padding-inline: 1rem;
+    }
+
+    /* A wider bridge: the traffic over mTLS is what keeps moving. */
+    .runtime {
+      grid-template-columns: minmax(0, 1fr) 7rem minmax(0, 1fr);
+    }
+
+    .connector {
+      margin-inline-start: calc((100% - 7rem) / 4);
+    }
+  }
+
+  /* Wide screens: one line, left to right, from the commit to the database. */
+  @media (min-width: 64rem) {
+    .flow {
+      grid-template-columns: minmax(0, 1fr) 3rem minmax(0, 1.25fr);
+      align-items: start;
+    }
+
+    .stages li:last-child::before {
+      display: none;
+    }
+
+    .connector {
+      block-size: 0;
+      margin: calc(var(--rail-y) - 0.5px) 0 0;
+      border-inline-end: 0;
+      border-block-end: 0;
+      border-block-start: 1px solid var(--line);
+    }
+
+    .connector::after {
+      inset-block-start: calc(-0.25rem - 0.5px);
+      inset-inline: auto 1px;
+      rotate: -45deg;
+      translate: 0;
+    }
+
+    .runtime {
+      grid-template-columns: minmax(0, 1fr) minmax(7rem, 0.6fr) minmax(0, 1fr);
+      margin-block-start: 0;
+    }
+  }
+
+  /* ---- Motion: the opening sequence, then the traffic. ---- */
+  @media (prefers-reduced-motion: no-preference) {
+    .node {
+      animation: stage-run 450ms ease var(--t) both;
+    }
+
+    .name,
+    .detail {
+      animation: appear 250ms ease var(--t) both;
+    }
+
+    .stages li::after {
+      animation: draw-x 350ms ease-out calc(var(--t) + 250ms) both;
+    }
+
+    .stages li:last-child::before {
+      animation: draw-y 200ms linear 1.7s both;
+    }
+
+    .connector {
+      animation: unveil-left 300ms ease-out 1.85s both;
+    }
+
+    .box.gcp {
+      animation: unveil-right 350ms ease-out 2.05s both;
+    }
+
+    .rail {
+      animation: draw-x 250ms ease-out 2.35s both;
+    }
+
+    .protocol {
+      animation: appear 250ms ease 2.35s both;
+    }
+
+    .box.oci {
+      animation: unveil-right 350ms ease-out 2.5s both;
+    }
+
+    .request .lane {
+      animation: cross 2.8s linear 2.9s infinite both;
+    }
+
+    .response .lane {
+      animation: cross-back 2.8s linear 3.6s infinite both;
+    }
+
+    .lane.later {
+      animation-delay: 4.3s;
+    }
+
+    .response .lane.later {
+      animation-delay: 5s;
+    }
+
+    .pause {
+      display: inline-flex;
+    }
+
+    /* Wide: the connector is drawn left to right like the rest of the line. */
+    @media (min-width: 64rem) {
+      .connector {
+        animation-name: unveil-right;
+      }
+    }
+  }
+
+  .pipeline:has(.pause input:checked) *,
+  .pipeline:has(.pause input:checked) *::before,
+  .pipeline:has(.pause input:checked) *::after {
+    animation-play-state: paused;
+  }
+
+  /* Each node flashes the "action" blue while its stage runs, then settles. */
+  @keyframes stage-run {
+    0% {
+      border-color: var(--rule);
+      background: var(--bg);
+    }
+
+    50% {
+      border-color: var(--cobalt-run);
+      background: var(--cobalt-run);
+    }
+
+    100% {
+      border-color: var(--fg);
+      background: var(--fg);
+    }
+  }
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes draw-x {
+    from {
+      scale: 0 1;
+    }
+  }
+
+  @keyframes draw-y {
+    from {
+      scale: 1 0;
+    }
+  }
+
+  /* Negative insets keep borders and arrowheads that stick out of the box visible. */
+  @keyframes unveil-right {
+    from {
+      clip-path: inset(-1rem calc(100% + 1rem) -1rem -1rem);
+    }
+
+    to {
+      clip-path: inset(-1rem);
+    }
+  }
+
+  @keyframes unveil-left {
+    from {
+      clip-path: inset(-1rem -1rem -1rem calc(100% + 1rem));
+    }
+
+    to {
+      clip-path: inset(-1rem);
+    }
+  }
+
+  @keyframes cross {
+    0% {
+      opacity: 0;
+      transform: translateX(0);
+    }
+
+    12%,
+    88% {
+      opacity: 1;
+    }
+
+    100% {
+      opacity: 0;
+      transform: translateX(100%);
+    }
+  }
+
+  @keyframes cross-back {
+    0% {
+      opacity: 0;
+      transform: translateX(100%);
+    }
+
+    12%,
+    88% {
+      opacity: 1;
+    }
+
+    100% {
+      opacity: 0;
+      transform: translateX(0);
+    }
+  }
+</style>

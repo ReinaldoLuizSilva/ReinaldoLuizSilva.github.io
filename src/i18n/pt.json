@@ -30,6 +30,19 @@
     "email": "E-mail",
     "cv": "Currículo (PDF)"
   },
+  "hero": {
+    "captionBefore": "O pipeline do",
+    "captionAfter": ", do commit ao banco.",
+    "pause": "Pausar animação"
+  },
+  "nav": {
+    "label": "Seções da página",
+    "projects": "Projetos",
+    "experience": "Experiência",
+    "certifications": "Certificações",
+    "skills": "Stack",
+    "contact": "Contato"
+  },
   "projects": {
     "title": "Projetos",
     "next": "Próximo projeto",
@@ -43,13 +56,17 @@
     "repo": "Repositório no GitHub",
     "demo": "Demo",
     "diagram": "Diagrama de arquitetura",
-    "allProjects": "Todos os projetos"
+    "allProjects": "Todos os projetos",
+    "diagramHint": "Clique ou toque numa peça do diagrama para ver por que ela foi escolhida.",
+    "diagramWhy": "por que esta peça",
+    "diagramClose": "Fechar"
   },
   "experience": {
-    "title": "Experiência",
+    "title": "Experiência e formação",
     "present": "atual",
     "activities": "Atuação",
-    "highlights": "Destaques"
+    "highlights": "Destaques",
+    "now": "hoje"
   },
   "certifications": {
     "title": "Certificações",
@@ -60,7 +77,6 @@
     "title": "Stack"
   },
   "education": {
-    "title": "Formação",
     "completed": "concluído em"
   },
   "contact": {
@@ -68,11 +84,14 @@
     "heading": "Vamos conversar?"
   },
   "footer": {
-    "build": "build",
-    "deploy": "deploy",
-    "ci": "CI ✓",
-    "ciLabel": "Run do GitHub Actions que publicou esta versão",
+    "pipeline": "Pipeline que publicou esta versão",
+    "commit": "commit",
     "commitLabel": "Commit publicado no GitHub",
+    "ciStage": "CI",
+    "ciPassed": "aprovado",
+    "ciLabel": "Run de CI que aprovou esta versão no GitHub Actions",
+    "deployStage": "deploy",
+    "deployLabel": "Execuções do workflow de deploy no GitHub Actions",
     "localBuild": "build local",
     "source": "código-fonte"
   }

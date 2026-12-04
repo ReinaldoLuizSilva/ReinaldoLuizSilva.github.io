@@ -38,17 +38,19 @@ portfólio: o pipeline e as decisões abaixo fazem parte do que ele mostra.
 
 ## Decisões técnicas
 
-| Decisão                                             | Por quê                                                                                                              | O que custou                                                                                |
-| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Astro estático, **zero JS** no cliente              | Site rápido (Lighthouse 98–100), funciona com JS desabilitado e não tem nada para quebrar no navegador               | Sem botão de tema: claro/escuro segue o sistema operacional                                 |
-| CSS puro com tokens em `:root`                      | Claro/escuro e paleta definidos num só arquivo ([tokens.css](src/styles/tokens.css)); sem framework de UI            | Mais CSS escrito à mão                                                                      |
-| Movimento só com CSS nativo                         | O diagrama do TicketOps se desenha com scroll-driven animations e o título faz View Transition entre páginas, sem JS | Navegadores sem suporte veem a versão estática; ambos desligam com `prefers-reduced-motion` |
-| Diagrama em SVG feito à mão, não Mermaid            | Mermaid no build exigiria Chromium headless no CI; à mão há controle do traço e das cores por nuvem                  | Editar o diagrama é editar coordenadas                                                      |
-| Fontes self-hosted (woff2, subset latino)           | Nenhuma requisição a terceiros, nada de rastreamento                                                                 | Atualizar fonte é trocar arquivo                                                            |
-| Imagens Open Graph geradas por script e versionadas | Usam as fontes e cores do site; o build e o CI não precisam de navegador                                             | Rodar `npm run og` ao mudar nome, cargo ou frase                                            |
-| Deploy disparado pelo fim do CI (`workflow_run`)    | Só o SHA exato que passou em todas as verificações é publicado                                                       | O deploy espera o CI (~4 min)                                                               |
-| lychee checa links do próprio site contra o `dist/` | Uma página nova é verificada no build, antes de existir em produção                                                  | —                                                                                           |
-| Rodapé com SHA, data do deploy e link do run        | Cada versão no ar aponta para o commit e o pipeline que a publicaram                                                 | —                                                                                           |
+| Decisão                                               | Por quê                                                                                                                                                                                             | O que custou                                                                                                                |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Astro estático, **zero JS** no cliente                | Site rápido (Lighthouse 98–100), funciona com JS desabilitado e não tem nada para quebrar no navegador                                                                                              | Sem botão de tema: claro/escuro segue o sistema operacional                                                                 |
+| CSS puro com tokens em `:root`                        | Claro/escuro e paleta definidos num só arquivo ([tokens.css](src/styles/tokens.css)); sem framework de UI                                                                                           | Mais CSS escrito à mão                                                                                                      |
+| Movimento só com CSS nativo                           | O pipeline do TicketOps roda no hero ao carregar a home e o tráfego cruza a ponte mTLS; o diagrama se desenha com scroll-driven animations; o título faz View Transition entre páginas. Tudo sem JS | Navegadores sem suporte veem a versão estática; tudo desliga com `prefers-reduced-motion`, e o hero tem "Pausar animação"   |
+| Diagrama explorável com a Popover API                 | Cada peça do diagrama é um `<button popovertarget>` nativo que abre o "por quê" dela, ainda com zero JS; a nota se posiciona junto da peça com CSS anchor positioning                               | Navegadores sem Popover API veem só o diagrama e a descrição textual; as áreas clicáveis são coordenadas em `%` sobre o SVG |
+| Diagrama em SVG feito à mão, não Mermaid              | Mermaid no build exigiria Chromium headless no CI; à mão há controle do traço e das cores por nuvem                                                                                                 | Editar o diagrama é editar coordenadas                                                                                      |
+| Fontes self-hosted (woff2, subset latino)             | Nenhuma requisição a terceiros, nada de rastreamento                                                                                                                                                | Atualizar fonte é trocar arquivo                                                                                            |
+| Imagens Open Graph geradas por script e versionadas   | Usam as fontes e cores do site; o build e o CI não precisam de navegador                                                                                                                            | Rodar `npm run og` ao mudar nome, cargo ou frase                                                                            |
+| Deploy disparado pelo fim do CI (`workflow_run`)      | Só o SHA exato que passou em todas as verificações é publicado                                                                                                                                      | O deploy espera o CI (~4 min)                                                                                               |
+| lychee checa links do próprio site contra o `dist/`   | Uma página nova é verificada no build, antes de existir em produção                                                                                                                                 | —                                                                                                                           |
+| Rodapé desenhado como pipeline (commit → CI → deploy) | Cada versão no ar aponta para o commit, o run de CI que a aprovou e os runs de deploy                                                                                                               | —                                                                                                                           |
+| Cabeçalho fixo sem JS                                 | No celular, a linha do nome rola para fora e só as seções ficam (`position: sticky` com `top` negativo)                                                                                             | A altura da linha do nome é fixa (`--name-row`)                                                                             |
 
 ## Como rodar localmente
 
@@ -113,16 +115,24 @@ O `pt.json` é a fonte de verdade dos textos de interface: se faltar uma chave n
    order: 3 # posição na lista
    # demo: https://...                 opcional
    # diagramDescription: ...           texto equivalente do diagrama, se houver
+   # architecture:                      o "por quê" de cada peça clicável do diagrama
+   #   - node: cloud-run                id da peça no componente do diagrama
+   #     name: Cloud Run
+   #     note: Uma ou duas frases tiradas do corpo do texto.
    ```
 
 3. Escreva o corpo em Markdown com as seções `##` da página de detalhe (problema, stack e por
    quê, decisões e trade-offs, o que aprendi, próximos passos).
 4. Opcional: um diagrama em `src/components/diagrams/<slug>.astro` (veja o do TicketOps). Sem
-   ele, a página simplesmente não mostra diagrama.
+   ele, a página simplesmente não mostra diagrama. As peças listadas em `spots` no componente
+   viram clicáveis quando o frontmatter tem uma nota em `architecture` com o mesmo `node`.
+5. Uma lista numerada (`1.`) no corpo é desenhada como trilha de etapas (veja os milestones do
+   TicketOps); use só para sequências de verdade.
 
 Nenhum componente precisa ser alterado: a home, as páginas de detalhe, o sitemap e a auditoria
 do Lighthouse incluem o projeto novo automaticamente. O build falha se o projeto existir em um
-idioma e não no outro, ou se o nome do arquivo não bater com o `slug`.
+idioma e não no outro, se o nome do arquivo não bater com o `slug`, se os idiomas explicarem
+peças diferentes do diagrama ou se uma nota citar uma peça que o diagrama não tem.
 
 ## SEO e compartilhamento
 

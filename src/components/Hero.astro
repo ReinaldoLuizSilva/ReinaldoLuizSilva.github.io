@@ -1,5 +1,6 @@
 ---
 import ContactLinks from './ContactLinks.astro';
+import HeroPipeline from './HeroPipeline.astro';
 import type { Locale } from '../i18n/utils';
 
 interface Props {
@@ -14,6 +15,7 @@ const { locale, headline, title, positioning } = Astro.props;
 
 <section class="container hero" aria-labelledby="hero-title">
   <h1 id="hero-title">{headline}</h1>
+  <HeroPipeline locale={locale} />
   <div class="intro">
     <p class="title">{title}</p>
     <p>{positioning}</p>
