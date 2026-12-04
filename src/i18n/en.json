@@ -57,10 +57,11 @@
     "diagramClose": "Close"
   },
   "experience": {
-    "title": "Experience",
+    "title": "Experience and education",
     "present": "present",
     "activities": "Scope",
-    "highlights": "Highlights"
+    "highlights": "Highlights",
+    "now": "now"
   },
   "certifications": {
     "title": "Certifications",
@@ -71,8 +72,7 @@
     "title": "Stack"
   },
   "education": {
-    "completed": "completed",
-    "title": "Education"
+    "completed": "completed"
   },
   "contact": {
     "title": "Contact",

@@ -57,10 +57,11 @@
     "diagramClose": "Fechar"
   },
   "experience": {
-    "title": "Experiência",
+    "title": "Experiência e formação",
     "present": "atual",
     "activities": "Atuação",
-    "highlights": "Destaques"
+    "highlights": "Destaques",
+    "now": "hoje"
   },
   "certifications": {
     "title": "Certificações",
@@ -71,8 +72,7 @@
     "title": "Stack"
   },
   "education": {
-    "completed": "concluído em",
-    "title": "Formação"
+    "completed": "concluído em"
   },
   "contact": {
     "title": "Contato",
