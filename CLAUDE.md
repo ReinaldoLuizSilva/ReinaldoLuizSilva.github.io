@@ -255,11 +255,20 @@ Diretrizes:
 - Fontes: no máximo 2 famílias, self-hosted (sem Google Fonts em runtime),
   formato woff2 com `font-display: swap`.
 - Movimento só em resposta a ação do usuário; respeitar
-  `prefers-reduced-motion`. **Exceções aprovadas** (CSS nativo, zero JS, ambas
+  `prefers-reduced-motion`. **Exceções aprovadas** (CSS nativo, zero JS, todas
   desligadas com `prefers-reduced-motion`):
   1. View Transitions entre a home e a página de detalhe do projeto.
   2. Um único efeito ligado à rolagem: o diagrama GCP ↔ OCI do TicketOps se
-     desenhando conforme o usuário rola. Nenhuma outra seção anima.
+     desenhando conforme o usuário rola.
+  3. Pipeline do hero (aprovado em dez/2026): ao carregar a home, o pipeline
+     do TicketOps roda uma vez (commit → CI → build → deploy; cada etapa
+     acende em Cobalto enquanto "roda"), chega ao Cloud Run e, depois,
+     pacotes cruzam devagar a ponte mTLS até o Autonomous DB (requisição em
+     Cobalto, resposta em Óxido). Os estágios são fatos do TicketOps
+     (`src/data/hero-pipeline.ts`), não o pipeline deste site, que publica no
+     GitHub Pages. Tem controle "Pausar animação" (WCAG 2.2.2).
+
+  Nenhuma outra seção anima.
 
 Traços aprovados a partir das referências (vanholtz.co, dennissnellenberg.com,
 michaelpumo.com):
@@ -339,7 +348,7 @@ corrido. O título faz View Transition a partir da home.
 ### Revisão "arquitetura navegável" (aprovada em dez/2026)
 
 Mantém paleta, tipografia e princípios do M2. "Interativo" aqui quer dizer que
-o site responde ao visitante; nada se move sozinho além das duas exceções
+o site responde ao visitante; nada se move sozinho além das exceções
 acima. Tudo sem JavaScript:
 
 - **Diagrama explorável.** Na home o diagrama ocupa a largura toda. Cada peça
