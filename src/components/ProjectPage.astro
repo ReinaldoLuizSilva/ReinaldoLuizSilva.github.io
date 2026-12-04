@@ -15,7 +15,8 @@ interface Props {
 }
 
 const { locale, project } = Astro.props;
-const { slug, title, summary, status, stack, repo, demo, diagramDescription } = project.data;
+const { slug, title, summary, status, stack, repo, demo, diagramDescription, architecture } =
+  project.data;
 const t = useTranslations(locale);
 const { Content } = await render(project);
 ---
@@ -60,10 +61,11 @@ const { Content } = await render(project);
     </header>
 
     <ProjectDiagram
+      locale={locale}
       slug={slug}
       variant="full"
-      label={t.projects.diagram}
       description={diagramDescription}
+      notes={architecture}
       showDescription
     />
 
@@ -157,6 +159,52 @@ const { Content } = await render(project);
     display: grid;
     gap: var(--space-xs);
     padding-inline-start: 1.1em;
+  }
+
+  /*
+   * Ordered lists in a write-up are sequences (e.g. the milestones): drawn as a
+   * trail of nodes joined by a line, the bold lead-in as the stage label.
+   */
+  .prose :global(ol) {
+    gap: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .prose :global(ol > li) {
+    position: relative;
+    padding-inline-start: 1.75rem;
+    padding-block-end: var(--space-m);
+  }
+
+  .prose :global(ol > li)::before {
+    content: '';
+    position: absolute;
+    inset-block-start: 0.45em;
+    inset-inline-start: 0;
+    inline-size: 0.6rem;
+    block-size: 0.6rem;
+    border: 1.5px solid var(--fg);
+    background: var(--bg);
+  }
+
+  .prose :global(ol > li:not(:last-child))::after {
+    content: '';
+    position: absolute;
+    inset-block: calc(0.45em + 0.6rem) 0;
+    inset-inline-start: calc(0.3rem - 0.5px);
+    border-inline-start: 1px solid var(--rule);
+  }
+
+  .prose :global(ol > li:last-child) {
+    padding-block-end: 0;
+  }
+
+  .prose :global(ol > li > strong:first-child) {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    font-weight: 400;
   }
 
   .prose :global(code) {

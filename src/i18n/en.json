@@ -43,7 +43,10 @@
     "repo": "GitHub repository",
     "demo": "Demo",
     "diagram": "Architecture diagram",
-    "allProjects": "All projects"
+    "allProjects": "All projects",
+    "diagramHint": "Click or tap a part of the diagram to see why it was chosen.",
+    "diagramWhy": "why this part",
+    "diagramClose": "Close"
   },
   "experience": {
     "title": "Experience",
@@ -60,20 +63,20 @@
     "title": "Stack"
   },
   "education": {
-    "title": "Education",
-    "completed": "completed"
+    "completed": "completed",
+    "title": "Education"
   },
   "contact": {
     "title": "Contact",
     "heading": "Let’s talk."
   },
   "footer": {
+    "commitLabel": "Published commit on GitHub",
+    "ciLabel": "GitHub Actions run that published this version",
+    "localBuild": "local build",
+    "source": "source code",
     "build": "build",
     "deploy": "deploy",
-    "ci": "CI ✓",
-    "ciLabel": "GitHub Actions run that published this version",
-    "commitLabel": "Published commit on GitHub",
-    "localBuild": "local build",
-    "source": "source code"
+    "ci": "CI ✓"
   }
 }

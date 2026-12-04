@@ -17,6 +17,35 @@ repo: https://github.com/ReinaldoLuizSilva/TicketOps
 featured: true
 order: 1
 diagramDescription: Um merge na main dispara o GitHub Actions, que se autentica no Google Cloud por Workload Identity Federation, sem chave de service account. No Google Cloud (us-central1), a API roda no Cloud Run; as imagens ficam no Artifact Registry, a wallet e as credenciais do banco no Secret Manager, os logs no Cloud Logging e os alertas no Cloud Monitoring. O Cloud Run conecta por mTLS, usando a wallet, ao Oracle Autonomous Database na Oracle Cloud (sa-vinhedo-1).
+# O "por quê" de cada peça do diagrama, resumido das seções abaixo. Aparece ao clicar na peça.
+architecture:
+  - node: actions
+    name: GitHub Actions
+    note: Um merge na main vira um container publicado, sem ninguém rodar comando. O pipeline só troca a imagem; o terraform apply fica fora do CI para que a service account de deploy não possa reescrever as próprias permissões.
+  - node: wif
+    name: Workload Identity Federation
+    note: Chave de service account é credencial de longa duração. Com WIF, o GitHub Actions troca um token OIDC de curta duração por acesso ao Google Cloud, sem nenhuma credencial no repositório.
+  - node: cloud-run
+    name: Cloud Run
+    note: Escalar a zero é o argumento do serviço; com cpu_idle, a CPU só é cobrada durante as requisições. A rota /health não toca o banco e a /ready toca, então o banco fora do ar não derruba o deploy.
+  - node: artifact-registry
+    name: Artifact Registry
+    note: Guarda as imagens da API, marcadas com o SHA do commit, nunca latest. O Terraform define como o serviço é; o pipeline define qual imagem ele roda.
+  - node: secret-manager
+    name: Secret Manager
+    note: Guarda a wallet e as credenciais do banco. Nenhum valor de segredo passa pelo Terraform, para não ficar em texto claro no state, e a wallet é montada como arquivo, não como variável de ambiente.
+  - node: logging
+    name: Cloud Logging
+    note: Recebe os logs estruturados em JSON da API, entregues no M5 junto com os alertas.
+  - node: monitoring
+    name: Cloud Monitoring
+    note: Duas políticas de alerta (respostas 5xx e serviço inalcançável) e um uptime check, tudo em Terraform. O alerta é por contagem de erros, não por taxa, porque com tráfego perto de zero a taxa é ruído.
+  - node: mtls
+    name: mTLS com wallet
+    note: TLS simples exigiria liberar o acesso por IP, e o Cloud Run não tem IP de saída fixo; ter um exigiria Serverless VPC Access e Cloud NAT, cobrados por hora e fora do Always Free. A wallet foi o caminho mais barato.
+  - node: adb
+    name: Oracle Autonomous Database
+    note: Workload Transaction Processing, porque é uma API OLTP. Acesso com python-oracledb em modo thin e SQL escrito à mão, sem ORM. A região sa-vinhedo-1 foi escolhida pela proximidade de quem opera o banco.
 ---
 
 <!-- REVIEW(reinaldo): texto escrito a partir da documentação do repositório TicketOps (README e docs/). -->
@@ -34,14 +63,14 @@ e sem uma única credencial do Google Cloud no repositório.
 
 ## Entregas por milestone
 
-- **M0–M1:** API em container e CRUD contra um Oracle local via docker-compose.
-- **M2:** Terraform cria Cloud Run, Artifact Registry e Secret Manager, com uma service account
-  de runtime dedicada.
-- **M3:** CI/CD com Workload Identity Federation; a imagem é marcada com o SHA do commit.
-- **M4:** a API passa a gravar no Oracle Autonomous Database, na OCI, por mTLS, com a wallet
-  montada a partir do Secret Manager.
-- **M5:** logs estruturados em JSON, duas políticas de alerta (respostas 5xx e serviço
-  inalcançável) e uptime check, tudo em Terraform.
+1. **M0–M1:** API em container e CRUD contra um Oracle local via docker-compose.
+1. **M2:** Terraform cria Cloud Run, Artifact Registry e Secret Manager, com uma service account
+   de runtime dedicada.
+1. **M3:** CI/CD com Workload Identity Federation; a imagem é marcada com o SHA do commit.
+1. **M4:** a API passa a gravar no Oracle Autonomous Database, na OCI, por mTLS, com a wallet
+   montada a partir do Secret Manager.
+1. **M5:** logs estruturados em JSON, duas políticas de alerta (respostas 5xx e serviço
+   inalcançável) e uptime check, tudo em Terraform.
 
 ## Stack e por quê
 

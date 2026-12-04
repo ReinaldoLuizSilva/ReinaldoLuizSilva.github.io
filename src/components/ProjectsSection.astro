@@ -25,7 +25,8 @@ const statusLabel = ({ data }: Project) =>
 <Section id="projects" title={t.projects.title} stacked>
   <ul class="projects">
     {projects.map((project) => {
-      const { slug, title, summary, stack, featured, diagramDescription } = project.data;
+      const { slug, title, summary, stack, featured, diagramDescription, architecture } =
+        project.data;
       return (
         <li class:list={[{ featured }]}>
           <div class="head">
@@ -39,10 +40,11 @@ const statusLabel = ({ data }: Project) =>
           </div>
           {featured && (
             <ProjectDiagram
+              locale={locale}
               slug={slug}
               variant="simple"
-              label={t.projects.diagram}
               description={diagramDescription}
+              notes={architecture}
             />
           )}
           <p class="summary">{summary}</p>
@@ -85,15 +87,28 @@ const statusLabel = ({ data }: Project) =>
     gap: var(--space-xs) var(--space-m);
   }
 
+  /*
+   * Pointing at or focusing a project widens its title along Mona Sans' width
+   * axis (100–125%): the typeface itself reacts, no underline or arrow.
+   */
   h3 {
     font-size: var(--step-2);
     font-weight: 700;
-    font-stretch: 112%;
+    font-stretch: 100%;
+    transition: font-stretch 250ms ease;
   }
 
   .featured h3 {
     font-size: var(--step-3);
     font-weight: 800;
+    font-stretch: 108%;
+  }
+
+  h3:has(a:hover, a:focus-visible) {
+    font-stretch: 115%;
+  }
+
+  .featured h3:has(a:hover, a:focus-visible) {
     font-stretch: 125%;
   }
 
@@ -105,8 +120,6 @@ const statusLabel = ({ data }: Project) =>
   h3 a:hover,
   h3 a:focus-visible {
     color: var(--link);
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
   }
 
   .status {
